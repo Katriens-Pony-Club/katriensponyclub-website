@@ -127,6 +127,28 @@ a{color:inherit}
   .nav-logo{margin-inline:auto}
 }
 
+/* ---------- kerstgroet (tijdelijk, tot en met 6 januari 2027) ---------- */
+.kerst{background:var(--moss);color:var(--paper);padding-block:1rem 1.6rem}
+.kerst-bar{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.kerst-bar p{
+  margin:0;font-size:.78rem;font-weight:700;
+  letter-spacing:.14em;text-transform:uppercase;color:#D9A38F;
+}
+.kerst-toggle{
+  font:inherit;font-size:.86rem;cursor:pointer;
+  background:transparent;color:var(--paper);
+  border:1px solid rgba(247,244,238,.4);border-radius:2px;
+  padding:.45rem .9rem;
+}
+.kerst-toggle:hover{border-color:var(--paper)}
+.kerst figure{margin-top:1rem;text-align:center}
+.kerst figure img{
+  display:inline-block;width:auto;max-width:100%;
+  height:auto;max-height:70vh;max-height:70svh;
+}
+.kerst figure[hidden],.kerst-toggle[hidden]{display:none}
+.kerst.ingeklapt{padding-bottom:1rem}
+
 /* ---------- hero ---------- */
 .hero{
   position:relative;
@@ -414,11 +436,41 @@ footer a:hover{color:var(--paper)}
   </div>
 </nav>
 
+<aside class="kerst" id="kerstgroet" aria-label="Kerstgroet">
+  <div class="wrap">
+    <div class="kerst-bar">
+      <p>Fijne feestdagen</p>
+      <button type="button" class="kerst-toggle" hidden aria-expanded="true" aria-controls="kerstgroet-beeld">Kerstgroet verbergen</button>
+    </div>
+    <figure id="kerstgroet-beeld">
+      <img src="images/Kerst_2026_collage.jpg" width="1200" height="1640" alt="Kerstgroet van Hans en Katrien met foto's van de pony's">
+    </figure>
+  </div>
+</aside>
+<script>
+/* Kerstgroet: weg vanaf donderdag 7 januari 2027, 00:00 Belgische tijd (CET, +01:00). */
+(function(){
+  var blok=document.getElementById('kerstgroet');
+  if(!blok) return;
+  if(Date.now()>=Date.parse('2027-01-07T00:00:00+01:00')){blok.remove();return;}
+  var knop=blok.querySelector('.kerst-toggle');
+  var beeld=document.getElementById('kerstgroet-beeld');
+  knop.hidden=false;
+  knop.addEventListener('click',function(){
+    var open=knop.getAttribute('aria-expanded')==='true';
+    knop.setAttribute('aria-expanded',open?'false':'true');
+    knop.textContent=open?'Kerstgroet tonen':'Kerstgroet verbergen';
+    beeld.hidden=open;
+    blok.classList.toggle('ingeklapt',open);
+  });
+})();
+</script>
+
 <header class="hero" id="top">
   <img src="images/Popje_Coockie_Nasser_wei.JPEG" alt="Drie pony's samen in de weide">
   <div class="wrap hero-content">
     <h1>Waar een kind leert omgaan met een dier dat een eigen wil heeft</h1>
-    <p class="hero-lead">Onze pony's zijn geen manegepony's. Ze lopen niet in cirkeltjes achter elkaar. Ze hebben een eigen karakter, en dat verandert alles aan hoe we lesgeven.</p>
+    <p class="hero-lead">Onze pony's zijn geen manegepony's. Ze lopen niet in cirkeltjes achter elkaar. Ze hebben een eigen karakter en dat verandert alles aan hoe we lesgeven.</p>
     <a class="btn" href="#aanmelden">Kom kennismaken</a>
     <div class="hero-meta">
       <span>Herent</span>
@@ -436,7 +488,7 @@ footer a:hover{color:var(--paper)}
     <div class="two-col">
       <div>
         <h2>Rijden is een manier, geen doel</h2>
-        <p>Bij ons leert een kind een relatie opbouwen met een pony. Rijden is één van de manieren waarop dat gebeurt — een belangrijke, maar niet de enige en niet het doel op zich.</p>
+        <p>Bij ons leert een kind een relatie opbouwen met een pony. Rijden is één van de manieren waarop dat gebeurt. Het is een belangrijke manier, maar niet de enige en niet het doel op zich.</p>
         <p>Dat klinkt misschien als een detail. Het is het hele verschil.</p>
         <p>Omdat onze pony's een eigen wil hebben, kan een kind niet sturen op routine. Het moet leren communiceren: kijken naar het dier, aanvoelen wat er speelt, geduld hebben. Daarom geven we les aan één kind tegelijk, of aan twee. Niet omdat dat luxueuzer klinkt, maar omdat het niet anders kan met dieren die geen nummers zijn.</p>
         <p>We zijn een sportclub, maar we zijn niet competitiegericht. Een les is beleving, geen prestatie.</p>
@@ -457,7 +509,7 @@ footer a:hover{color:var(--paper)}
     <div>
       <p class="section-label">Wie er lesgeeft</p>
       <h2>Katrien</h2>
-      <p>Katrien staat als kinderverzorgster in het onderwijs. Die achtergrond bepaalt hoe ze met kinderen omgaat: ze voelen zich op hun gemak, ze voelen zich gehoord, en ze merken dat iemand er is om hén te laten groeien — niet om een programma af te werken.</p>
+      <p>Katrien staat als kinderverzorgster in het onderwijs. Die achtergrond bepaalt hoe ze met kinderen omgaat: ze voelen zich op hun gemak, ze voelen zich gehoord en ze merken dat iemand er is om hén te laten groeien. Het gaat niet om een programma afwerken.</p>
       <p>Daarnaast is ze gediplomeerd <strong>Initiator Paardrijden</strong> van de Vlaamse Trainersschool.</p>
       <p>Die combinatie is zeldzaam. Pedagogisch geschoold én formeel bevoegd om paardrijles te geven, met jonge kinderen.</p>
     </div>
@@ -470,7 +522,7 @@ footer a:hover{color:var(--paper)}
     <h2>Een les duurt een uur</h2>
     <div class="two-col">
       <div>
-        <p>En dat uur ziet er zo uit: je kind komt binnen en wordt welkom geheten. Even praten — hoe gaat het vandaag? Samen de pony van de weide halen. Kijken waar je kind vandaag staat: wat wil het, wat kan het aan. Poetsen, opzadelen, werken, afzadelen, verzorgen.</p>
+        <p>En dat uur ziet er zo uit: je kind komt binnen en wordt welkom geheten. Even praten: hoe gaat het vandaag? Samen de pony van de weide halen. Kijken waar je kind vandaag staat: wat wil het, wat kan het aan. Poetsen, opzadelen, werken, afzadelen, verzorgen.</p>
         <p>Het verzorgen hoort er volwaardig bij. Het is geen opruimen achteraf, het is waar de band met het dier ontstaat.</p>
         <p>Heeft je kind een baaldag en geen zin in spannende dingen? Dan worden het spelletjes met de pony, of een wandeling. We werken op het tempo van het kind, niet op dat van een lesplan.</p>
       </div>
@@ -484,7 +536,7 @@ footer a:hover{color:var(--paper)}
       <article class="lesson">
         <h3>Gewenning</h3>
         <p class="who">Gegeven door Hans</p>
-        <p>Je kind leert hoe je veilig met de dieren omgaat: hoe een pony in elkaar zit, hoe hij reageert, waar je op let. Het ervaart het dier aan de hand of erop, en groeit op eigen tempo. Dit is waar de meeste kinderen beginnen.</p>
+        <p>Je kind leert hoe je veilig met de dieren omgaat: hoe een pony in elkaar zit, hoe hij reageert, waar je op let. Het ervaart het dier aan de hand of erop en groeit op eigen tempo. Dit is waar de meeste kinderen beginnen.</p>
       </article>
       <article class="lesson">
         <h3>Rijles voor beginners</h3>
@@ -494,7 +546,7 @@ footer a:hover{color:var(--paper)}
       <article class="lesson">
         <h3>Rijles voor gevorderden</h3>
         <p class="who">Gegeven door Katrien</p>
-        <p>Dressuurmatig met de pony leren werken en groeien als combinatie — tot een niveau waarop competitie een optie zou kúnnen worden. Maar dat blijft een mogelijkheid, geen doel.</p>
+        <p>Dressuurmatig met de pony leren werken en groeien als combinatie. Dat kan tot een niveau waarop competitie een optie zou kúnnen worden. Maar dat blijft een mogelijkheid, geen doel.</p>
       </article>
     </div>
   </div>
@@ -507,7 +559,7 @@ footer a:hover{color:var(--paper)}
       <div>
         <h2>Voor veel kinderen het startpunt</h2>
         <p>Het natuurlijke pad is: kampje → gewenning → rijles. Inhoudelijk is een kampje een uitgebreide gewenning: alle aspecten van het omgaan met een pony, gecombineerd met samen spelen en beleven.</p>
-        <p>Bij warm weer gaat er extra aandacht naar veiligheid en gezondheid — voor de kinderen én voor de dieren. Er is een zwembad om af te koelen, en de pony's krijgen douches.</p>
+        <p>Bij warm weer gaat er extra aandacht naar veiligheid en gezondheid. Dat geldt voor de kinderen én voor de dieren. Er is een zwembad om af te koelen en de pony's krijgen douches.</p>
       </div>
       <div>
         <figure class="reveal" style="margin-bottom:1.8rem">
@@ -529,8 +581,8 @@ footer a:hover{color:var(--paper)}
   <div class="wrap">
     <p class="section-label">De dieren</p>
     <div class="herd-intro">
-      <h2>Vijf dieren op stal. Drie geven les.</h2>
-      <p>Dat is een verschil met een manege, waar elk dier een lesdier is. Bij ons woont een kudde. Je kind gaat op les bij drie van hen — en leert de andere kennen omdat ze er nu eenmaal zijn.</p>
+      <h2>Zes dieren op stal. Vier geven les.</h2>
+      <p>Dat is een verschil met een manege, waar elk dier een lesdier is. Bij ons woont een kudde. Je kind gaat op les bij vier van hen. De andere leert het kennen omdat ze er nu eenmaal zijn.</p>
     </div>
 
     <div class="herd-group">
@@ -552,7 +604,13 @@ footer a:hover{color:var(--paper)}
           <figure><img src="images/Bibi_alone_wei.JPEG" alt="Bibi in de weide" loading="lazy"></figure>
           <p class="horse-name">Bibi</p>
           <p class="horse-role">E-pony</p>
-          <p>Groter, en daarmee de pony waar kinderen naartoe groeien. Bibi werkt met beginners én met gevorderden.</p>
+          <p>Groter en daarmee de pony waar kinderen naartoe groeien. Bibi werkt met beginners én met gevorderden.</p>
+        </article>
+        <article class="horse reveal">
+          <figure><img src="images/Dante_Joy_samen_eten.jpg" alt="Dante en Joy grazen samen" loading="lazy" style="object-position:18% 50%"></figure>
+          <p class="horse-name">Dante</p>
+          <p class="horse-role">B-pony · Welsh · merrie · geboren 2023</p>
+          <p>Dante kwam eind oktober 2026 bij ons. Ze is een jonge Welsh merrie en ongeveer even groot als Nasser. Ze leert nog, net als de kinderen die bij haar beginnen.</p>
         </article>
       </div>
     </div>
@@ -564,19 +622,19 @@ footer a:hover{color:var(--paper)}
           <figure><img src="images/Popje_alone.JPEG" alt="Popje in de weide" loading="lazy"></figure>
           <p class="horse-name">Popje</p>
           <p class="horse-role">Kweekmerrie · moeder van Coockie</p>
-          <p>Popje loopt geen lessen. Ze is de moeder van Coockie, en daarmee de reden dat er hier een jong paard rondloopt.</p>
+          <p>Popje loopt geen lessen. Ze is de moeder van Coockie en daarmee de reden dat er hier een jong paard rondloopt.</p>
         </article>
         <article class="horse reveal">
           <figure><img src="images/Coockie_alone.JPEG" alt="Coockie, jaarling" loading="lazy"></figure>
           <p class="horse-name">Coockie</p>
           <p class="horse-role">Jaarling · geboren 2025</p>
-          <p>Nog te jong voor werk. Kinderen die hier komen zien haar opgroeien — dat is iets wat je in een manege niet meemaakt.</p>
+          <p>Nog te jong voor werk. Kinderen die hier komen zien haar opgroeien. Dat is iets wat je in een manege niet meemaakt.</p>
         </article>
         <article class="horse reveal">
           <figure><img src="images/Katrien_Vigor_pose.jpeg" alt="Katrien met Vigor" loading="lazy"></figure>
           <p class="horse-name">Vigor</p>
           <p class="horse-role">5 jaar · Katriens sportpaard</p>
-          <p>Vigor is Katriens eigen paard en loopt in de sport. Hij staat niet bij ons op stal maar bij haar lesgever in Boortmeerbeek — Katrien blijft zelf ook leerling.</p>
+          <p>Vigor is Katriens eigen paard en loopt in de sport. Hij staat niet bij ons op stal maar bij haar lesgever in Boortmeerbeek. Katrien blijft zelf ook leerling.</p>
         </article>
       </div>
     </div>
@@ -593,13 +651,13 @@ footer a:hover{color:var(--paper)}
       <div class="fact"><dt>Gewenning</dt><dd>Dinsdag en donderdag</dd></div>
       <div class="fact"><dt>Uren</dt><dd>Spreken we samen af</dd></div>
       <div class="fact"><dt>Helm</dt><dd>Voor een proefles en gewenning volstaat een fietshelm. Voor rijlessen een echte paardrijhelm.</dd></div>
-      <div class="fact"><dt>Kleding</dt><dd>Laarsjes of rijlaarzen, en een nauwsluitende lange broek. Geen losse kleding.</dd></div>
+      <div class="fact"><dt>Kleding</dt><dd>Laarsjes of rijlaarzen en een nauwsluitende lange broek. Geen losse kleding.</dd></div>
     </dl>
 
     <div class="two-col" style="margin-top:2.5rem">
       <div>
-        <p>We werken <strong>uitsluitend op afspraak</strong>. Alles wordt vooraf gepland en afgerekend — ad hoc langskomen kan niet. Dat is geen onwil: met individuele lessen en dieren die van de weide moeten komen, kan het gewoon niet anders.</p>
-        <p>We werken met <strong>vaste afspraken</strong>, wekelijks of tweewekelijks. Zo weet je kind waar het aan toe is, en de pony ook. Een proefles is mogelijk om eerst eens te komen proeven.</p>
+        <p>We werken <strong>uitsluitend op afspraak</strong>. Alles wordt vooraf gepland en afgerekend. Ad hoc langskomen kan niet. Dat is geen onwil: met individuele lessen en dieren die van de weide moeten komen, kan het gewoon niet anders.</p>
+        <p>We werken met <strong>vaste afspraken</strong>, wekelijks of tweewekelijks. Zo weet je kind waar het aan toe is en de pony ook. Een proefles is mogelijk om eerst eens te komen proeven.</p>
         <p>Er komen geen dieren van buitenaf op onze terreinen.</p>
       </div>
       <div>
@@ -653,7 +711,7 @@ footer a:hover{color:var(--paper)}
     <div class="faq">
       <details>
         <summary>Vanaf welke leeftijd kan mijn kind meedoen?</summary>
-        <p>Vanaf 4 jaar. Is je kind jonger en lijkt het je toch klaar? Neem gerust contact op — soms kan het, maar dan bekijken we het per kind. Onze kerndoelgroep zijn kinderen; volwassenen kunnen bij ons terecht maar zijn niet waar we ons op richten.</p>
+        <p>Vanaf 4 jaar. Is je kind jonger en lijkt het je toch klaar? Neem gerust contact op. Soms kan het, maar dan bekijken we het per kind. Onze kerndoelgroep zijn kinderen; volwassenen kunnen bij ons terecht maar zijn niet waar we ons op richten.</p>
       </details>
       <details>
         <summary>Wat als mijn kind nog nooit bij een pony is geweest?</summary>
@@ -673,7 +731,7 @@ footer a:hover{color:var(--paper)}
       </details>
       <details>
         <summary>Wat als mijn kind ziek is of we op reis zijn?</summary>
-        <p>Dan wordt de les niet aangerekend, en een al betaalde les blijft als tegoed staan.</p>
+        <p>Dan wordt de les niet aangerekend en een al betaalde les blijft als tegoed staan.</p>
       </details>
       <details>
         <summary>Hoeveel deelnemers zijn er?</summary>
