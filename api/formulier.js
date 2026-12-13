@@ -45,6 +45,8 @@ function tekst(waarde, max) {
 }
 
 // Bewust ruim: een te strenge controle weigert echte adressen van ouders.
+// SonarCloud meldt deze regex als traag bij lange invoer. Hier is dat geen echt
+// risico: tekst() kort het e-mailadres eerst in tot 200 tekens (MAX_KORT).
 function ziternuitalsemail(waarde) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(waarde);
 }
@@ -194,7 +196,10 @@ module.exports = async function handler(req, res) {
 
     if (!antwoord.ok) {
       // Alleen loggen, nooit naar de bezoeker: dit kan de tokenstatus prijsgeven.
-      const details = await antwoord.text();
+      // Enkel de statuscode en hoogstens 200 tekens van de foutmelding, op één
+      // regel. Zo komen er geen formuliergegevens van ouders in de Vercel-logs
+      // en kan niemand via de foutmelding valse logregels toevoegen.
+      const details = (await antwoord.text()).replace(/[\r\n]+/g, ' ').slice(0, 200);
       console.error('Notion weigerde de rij:', antwoord.status, details);
       throw new Error(`Notion antwoordde ${antwoord.status}`);
     }
