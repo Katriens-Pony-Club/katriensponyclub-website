@@ -127,6 +127,28 @@ a{color:inherit}
   .nav-logo{margin-inline:auto}
 }
 
+/* ---------- kerstgroet (tijdelijk, tot en met 6 januari 2027) ---------- */
+.kerst{background:var(--moss);color:var(--paper);padding-block:1rem 1.6rem}
+.kerst-bar{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.kerst-bar p{
+  margin:0;font-size:.78rem;font-weight:700;
+  letter-spacing:.14em;text-transform:uppercase;color:#D9A38F;
+}
+.kerst-toggle{
+  font:inherit;font-size:.86rem;cursor:pointer;
+  background:transparent;color:var(--paper);
+  border:1px solid rgba(247,244,238,.4);border-radius:2px;
+  padding:.45rem .9rem;
+}
+.kerst-toggle:hover{border-color:var(--paper)}
+.kerst figure{margin-top:1rem;text-align:center}
+.kerst figure img{
+  display:inline-block;width:auto;max-width:100%;
+  height:auto;max-height:70vh;max-height:70svh;
+}
+.kerst figure[hidden],.kerst-toggle[hidden]{display:none}
+.kerst.ingeklapt{padding-bottom:1rem}
+
 /* ---------- hero ---------- */
 .hero{
   position:relative;
@@ -413,6 +435,36 @@ footer a:hover{color:var(--paper)}
     </div>
   </div>
 </nav>
+
+<aside class="kerst" id="kerstgroet" aria-label="Kerstgroet">
+  <div class="wrap">
+    <div class="kerst-bar">
+      <p>Fijne feestdagen</p>
+      <button type="button" class="kerst-toggle" hidden aria-expanded="true" aria-controls="kerstgroet-beeld">Kerstgroet verbergen</button>
+    </div>
+    <figure id="kerstgroet-beeld">
+      <img src="images/Kerst_2026_collage.jpg" width="1200" height="1640" alt="Kerstgroet van Hans en Katrien met foto's van de pony's">
+    </figure>
+  </div>
+</aside>
+<script>
+/* Kerstgroet: weg vanaf donderdag 7 januari 2027, 00:00 Belgische tijd (CET, +01:00). */
+(function(){
+  var blok=document.getElementById('kerstgroet');
+  if(!blok) return;
+  if(Date.now()>=Date.parse('2027-01-07T00:00:00+01:00')){blok.remove();return;}
+  var knop=blok.querySelector('.kerst-toggle');
+  var beeld=document.getElementById('kerstgroet-beeld');
+  knop.hidden=false;
+  knop.addEventListener('click',function(){
+    var open=knop.getAttribute('aria-expanded')==='true';
+    knop.setAttribute('aria-expanded',open?'false':'true');
+    knop.textContent=open?'Kerstgroet tonen':'Kerstgroet verbergen';
+    beeld.hidden=open;
+    blok.classList.toggle('ingeklapt',open);
+  });
+})();
+</script>
 
 <header class="hero" id="top">
   <img src="images/Popje_Coockie_Nasser_wei.JPEG" alt="Drie pony's samen in de weide">
