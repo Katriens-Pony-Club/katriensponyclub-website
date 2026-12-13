@@ -198,4 +198,7 @@ function opmerking(payload) {
 
   console.log(`\n===== ${geslaagd} geslaagd, ${gefaald} gefaald =====`);
   process.exit(gefaald ? 1 : 0);
-})();
+})().catch((fout) => {
+  console.error('De testrun liep vast:', fout);
+  process.exitCode = 1;
+});

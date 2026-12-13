@@ -826,6 +826,7 @@ footer a:hover{color:var(--paper)}
       document.getElementById('f-naam').focus();
       return;
     }
+    // SonarCloud meldt deze regex als traag bij lange invoer. Geen echt risico: het veld heeft maxlength="200" en de server kort het adres ook in tot 200 tekens.
     if(!data.email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(data.email.trim())){
       toon('Vul nog even een geldig e-mailadres in.', true);
       document.getElementById('f-email').focus();
