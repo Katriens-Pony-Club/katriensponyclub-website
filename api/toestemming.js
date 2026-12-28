@@ -100,12 +100,19 @@ async function notion(pad, opties = {}) {
   });
   if (!antwoord.ok) {
     // Nooit naar de bezoeker: dit kan de tokenstatus prijsgeven.
-    // Ook niet volledig in de logs: een validatiefout van Notion kan de
-    // ingevulde waarden herhalen, en daar zitten gezondheidsgegevens tussen.
-    // Enkel de statuscode, het pad en hoogstens 200 tekens op één regel,
-    // zoals in api/formulier.js.
-    const details = (await antwoord.text()).replace(/[\r\n]+/g, ' ').slice(0, 200);
-    console.error('Notion weigerde', pad, antwoord.status, details);
+    // En ook de foutmelding zelf niet in de logs: een validatiefout van Notion
+    // herhaalt soms de ingevulde waarde ("instead was ..."), en daar kunnen
+    // gezondheidsgegevens tussen zitten. Enkel statuscode, pad en Notions
+    // eigen foutcode (bv. validation_error), en die laatste alleen als ze
+    // er uitziet als een code, zodat er niets anders in de logs belandt.
+    let code = 'onbekend';
+    try {
+      const fout = await antwoord.json();
+      if (typeof fout.code === 'string' && /^[a-z_]{1,64}$/.test(fout.code)) code = fout.code;
+    } catch {
+      // Geen JSON: dan blijft het bij 'onbekend'.
+    }
+    console.error('Notion weigerde', pad, antwoord.status, code);
     throw new Error(`Notion antwoordde ${antwoord.status}`);
   }
   return antwoord.json();
