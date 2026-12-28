@@ -1,0 +1,19 @@
+# Instellingen voor de controle op gelekte sleutels (gitleaks).
+# De standaardregels van gitleaks blijven gelden; hieronder komen er twee bij
+# voor Notion, want die kent gitleaks zelf niet. Een Notion-token zit in deze
+# site alleen als omgevingsvariabele bij Vercel en hoort nooit in de code.
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "notion-token"
+description = "Notion-integratietoken (nieuw formaat, ntn_)"
+regex = '''\bntn_[A-Za-z0-9]{40,}\b'''
+keywords = ["ntn_"]
+
+[[rules]]
+id = "notion-token-oud"
+description = "Notion-integratietoken (oud formaat, secret_)"
+regex = '''\bsecret_[A-Za-z0-9]{43}\b'''
+keywords = ["secret_"]
