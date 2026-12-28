@@ -4,7 +4,7 @@ const handler = require('../api/formulier.js');
 let notionCalls = [];
 global.fetch = async (url, opts) => {
   notionCalls.push({ url, opts });
-  if (global.__faalNotion) return { ok: false, status: 401, text: async () => '{"message":"unauthorized"}' };
+  if (global.__faalNotion) return { ok: false, status: 401, text: async () => '{"object":"error","status":401,"code":"unauthorized","message":"instead was \\"GEHEIM-OUDERGEGEVEN\\""}' };
   return { ok: true, status: 200, text: async () => '{}' };
 };
 
@@ -186,8 +186,18 @@ function opmerking(payload) {
   process.env.NOTION_TOKEN = 'ntn_test_niet_echt';
 
   global.__faalNotion = true;
-  await test('Notion 401 -> nette 500', { method: 'POST', body: geldig() }, { status: 500, rijen: 1 });
+  const echteError = console.error;
+  const gelogd = [];
+  console.error = (...a) => gelogd.push(a.map(String).join(' '));
+  try {
+    await test('Notion 401 -> nette 500', { method: 'POST', body: geldig() }, { status: 500, rijen: 1 });
+  } finally {
+    console.error = echteError;
+  }
   global.__faalNotion = false;
+  const log = gelogd.join('\n');
+  meld(!log.includes('GEHEIM'), 'foutmelding van Notion komt niet in de logs', log);
+  meld(log.includes('401 unauthorized'), 'statuscode en Notion-foutcode wel in de logs', log);
 
   console.log('\n=== 8. begrenzing ===');
   const g = await draai({ method: 'POST', body: { ...geldig(), bericht: 'x'.repeat(5000), naam_ouder: 'y'.repeat(500), interesse: 'Onzin' } });
