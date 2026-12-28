@@ -21,6 +21,16 @@ const VROEGSTE_T = Date.UTC(2020, 0, 1);
 
 const INTERESSES = ['Gewenning', 'Rijles', 'Kampje', 'Anders'];
 
+// De foutcodes die Notion documenteert. Alleen een code uit deze lijst komt in
+// de logs; zo schrijven we nooit tekst weg die uit het antwoord zelf komt.
+const NOTION_FOUTCODES = [
+  'invalid_json', 'invalid_request_url', 'invalid_request', 'invalid_grant',
+  'validation_error', 'missing_version', 'unauthorized', 'restricted_resource',
+  'object_not_found', 'conflict_error', 'rate_limited', 'internal_server_error',
+  'bad_gateway', 'service_unavailable', 'database_connection_unavailable',
+  'gateway_timeout',
+];
+
 // Notitie op een inzending die verdacht snel binnenkwam. Sinds de tweede ronde
 // gooien we die NIET meer weg: een verloren echte aanmelding is duurder dan een
 // botrij die Hans wegklikt. De meting blijft, maar als signaal, niet als oordeel.
@@ -45,10 +55,16 @@ function tekst(waarde, max) {
 }
 
 // Bewust ruim: een te strenge controle weigert echte adressen van ouders.
-// SonarCloud meldt deze regex als traag bij lange invoer. Hier is dat geen echt
-// risico: tekst() kort het e-mailadres eerst in tot 200 tekens (MAX_KORT).
+// Zelfde regel als de vroegere regex /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/, maar zonder
+// regex, zodat er geen backtracking is: geen spaties, precies één @, iets voor de @,
+// en in het domein een punt met minstens één teken ervoor en twee erna.
 function ziternuitalsemail(waarde) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(waarde);
+  if (typeof waarde !== 'string' || /\s/.test(waarde)) return false;
+  const at = waarde.indexOf('@');
+  if (at < 1 || waarde.indexOf('@', at + 1) !== -1) return false;
+  const domein = waarde.slice(at + 1);
+  const punt = domein.indexOf('.', 1);
+  return punt !== -1 && punt <= domein.length - 3;
 }
 
 function richText(waarde) {
@@ -196,11 +212,19 @@ module.exports = async function handler(req, res) {
 
     if (!antwoord.ok) {
       // Alleen loggen, nooit naar de bezoeker: dit kan de tokenstatus prijsgeven.
-      // Enkel de statuscode en hoogstens 200 tekens van de foutmelding, op één
-      // regel. Zo komen er geen formuliergegevens van ouders in de Vercel-logs
-      // en kan niemand via de foutmelding valse logregels toevoegen.
-      const details = (await antwoord.text()).replace(/[\r\n]+/g, ' ').slice(0, 200);
-      console.error('Notion weigerde de rij:', antwoord.status, details);
+      // En ook de foutmelding zelf niet: een validatiefout van Notion herhaalt
+      // soms de ingevulde waarde ("instead was ..."), en dan staan er
+      // formuliergegevens van ouders in de Vercel-logs. Enkel de statuscode en
+      // Notions eigen foutcode (bv. validation_error), en die alleen als ze in
+      // NOTION_FOUTCODES staat, zodat er niets anders in de logs belandt.
+      let code = 'onbekend';
+      try {
+        const fout = JSON.parse(await antwoord.text());
+        code = NOTION_FOUTCODES.find((c) => c === fout.code) || 'onbekend';
+      } catch {
+        // Geen JSON: dan blijft het bij 'onbekend'.
+      }
+      console.error('Notion weigerde de rij:', antwoord.status, code);
       throw new Error(`Notion antwoordde ${antwoord.status}`);
     }
   } catch (fout) {

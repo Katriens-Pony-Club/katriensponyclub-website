@@ -25,6 +25,17 @@
 // aan de Uitnodiging, en de relatie wordt bij de verwerking gelegd (PB-015).
 
 const NOTION_VERSION = '2026-03-11';
+
+// De foutcodes die Notion documenteert. Alleen een code uit deze lijst komt in
+// de logs; zo schrijven we nooit tekst weg die uit het antwoord zelf komt.
+const NOTION_FOUTCODES = [
+  'invalid_json', 'invalid_request_url', 'invalid_request', 'invalid_grant',
+  'validation_error', 'missing_version', 'unauthorized', 'restricted_resource',
+  'object_not_found', 'conflict_error', 'rate_limited', 'internal_server_error',
+  'bad_gateway', 'service_unavailable', 'database_connection_unavailable',
+  'gateway_timeout',
+];
+
 const UITNODIGING_DATA_SOURCE_ID = '5026bbed-34a4-445a-9e1e-ab34ea82b7c1';
 const INZENDING_DATA_SOURCE_ID = '47897cc7-7a3c-43c0-8a5b-3af91ffbc718';
 
@@ -99,9 +110,20 @@ async function notion(pad, opties = {}) {
     },
   });
   if (!antwoord.ok) {
-    const details = await antwoord.text();
     // Nooit naar de bezoeker: dit kan de tokenstatus prijsgeven.
-    console.error('Notion weigerde', pad, antwoord.status, details);
+    // En ook de foutmelding zelf niet in de logs: een validatiefout van Notion
+    // herhaalt soms de ingevulde waarde ("instead was ..."), en daar kunnen
+    // gezondheidsgegevens tussen zitten. Enkel statuscode, pad en Notions
+    // eigen foutcode (bv. validation_error), en die laatste alleen als ze in
+    // NOTION_FOUTCODES staat, zodat er niets anders in de logs belandt.
+    let code = 'onbekend';
+    try {
+      const fout = await antwoord.json();
+      code = NOTION_FOUTCODES.find((c) => c === fout.code) || 'onbekend';
+    } catch {
+      // Geen JSON: dan blijft het bij 'onbekend'.
+    }
+    console.error('Notion weigerde', pad, antwoord.status, code);
     throw new Error(`Notion antwoordde ${antwoord.status}`);
   }
   return antwoord.json();
