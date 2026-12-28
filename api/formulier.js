@@ -196,11 +196,19 @@ module.exports = async function handler(req, res) {
 
     if (!antwoord.ok) {
       // Alleen loggen, nooit naar de bezoeker: dit kan de tokenstatus prijsgeven.
-      // Enkel de statuscode en hoogstens 200 tekens van de foutmelding, op één
-      // regel. Zo komen er geen formuliergegevens van ouders in de Vercel-logs
-      // en kan niemand via de foutmelding valse logregels toevoegen.
-      const details = (await antwoord.text()).replace(/[\r\n]+/g, ' ').slice(0, 200);
-      console.error('Notion weigerde de rij:', antwoord.status, details);
+      // En ook de foutmelding zelf niet: een validatiefout van Notion herhaalt
+      // soms de ingevulde waarde ("instead was ..."), en dan staan er
+      // formuliergegevens van ouders in de Vercel-logs. Enkel de statuscode en
+      // Notions eigen foutcode (bv. validation_error), en die alleen als ze er
+      // uitziet als een code, zodat er niets anders in de logs belandt.
+      let code = 'onbekend';
+      try {
+        const fout = JSON.parse(await antwoord.text());
+        if (typeof fout.code === 'string' && /^[a-z_]{1,64}$/.test(fout.code)) code = fout.code;
+      } catch {
+        // Geen JSON: dan blijft het bij 'onbekend'.
+      }
+      console.error('Notion weigerde de rij:', antwoord.status, code);
       throw new Error(`Notion antwoordde ${antwoord.status}`);
     }
   } catch (fout) {
