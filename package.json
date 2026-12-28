@@ -1,0 +1,8 @@
+{
+  "name": "katriensponyclub-website",
+  "private": true,
+  "description": "Website van Katriens Pony Club. Geen npm-afhankelijkheden en geen buildstap: dit bestand legt enkel de Node-versie vast voor Vercel.",
+  "engines": {
+    "node": "24.x"
+  }
+}
