@@ -21,6 +21,16 @@ const VROEGSTE_T = Date.UTC(2020, 0, 1);
 
 const INTERESSES = ['Gewenning', 'Rijles', 'Kampje', 'Anders'];
 
+// De foutcodes die Notion documenteert. Alleen een code uit deze lijst komt in
+// de logs; zo schrijven we nooit tekst weg die uit het antwoord zelf komt.
+const NOTION_FOUTCODES = [
+  'invalid_json', 'invalid_request_url', 'invalid_request', 'invalid_grant',
+  'validation_error', 'missing_version', 'unauthorized', 'restricted_resource',
+  'object_not_found', 'conflict_error', 'rate_limited', 'internal_server_error',
+  'bad_gateway', 'service_unavailable', 'database_connection_unavailable',
+  'gateway_timeout',
+];
+
 // Notitie op een inzending die verdacht snel binnenkwam. Sinds de tweede ronde
 // gooien we die NIET meer weg: een verloren echte aanmelding is duurder dan een
 // botrij die Hans wegklikt. De meting blijft, maar als signaal, niet als oordeel.
@@ -199,12 +209,12 @@ module.exports = async function handler(req, res) {
       // En ook de foutmelding zelf niet: een validatiefout van Notion herhaalt
       // soms de ingevulde waarde ("instead was ..."), en dan staan er
       // formuliergegevens van ouders in de Vercel-logs. Enkel de statuscode en
-      // Notions eigen foutcode (bv. validation_error), en die alleen als ze er
-      // uitziet als een code, zodat er niets anders in de logs belandt.
+      // Notions eigen foutcode (bv. validation_error), en die alleen als ze in
+      // NOTION_FOUTCODES staat, zodat er niets anders in de logs belandt.
       let code = 'onbekend';
       try {
         const fout = JSON.parse(await antwoord.text());
-        if (typeof fout.code === 'string' && /^[a-z_]{1,64}$/.test(fout.code)) code = fout.code;
+        code = NOTION_FOUTCODES.find((c) => c === fout.code) || 'onbekend';
       } catch {
         // Geen JSON: dan blijft het bij 'onbekend'.
       }
