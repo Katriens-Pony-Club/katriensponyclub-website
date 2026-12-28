@@ -99,8 +99,12 @@ async function notion(pad, opties = {}) {
     },
   });
   if (!antwoord.ok) {
-    const details = await antwoord.text();
     // Nooit naar de bezoeker: dit kan de tokenstatus prijsgeven.
+    // Ook niet volledig in de logs: een validatiefout van Notion kan de
+    // ingevulde waarden herhalen, en daar zitten gezondheidsgegevens tussen.
+    // Enkel de statuscode, het pad en hoogstens 200 tekens op één regel,
+    // zoals in api/formulier.js.
+    const details = (await antwoord.text()).replace(/[\r\n]+/g, ' ').slice(0, 200);
     console.error('Notion weigerde', pad, antwoord.status, details);
     throw new Error(`Notion antwoordde ${antwoord.status}`);
   }
