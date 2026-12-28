@@ -47,19 +47,34 @@ function headersVoor(pad) {
   return uit;
 }
 
+// Vaste lijst van wat de server mag uitleveren, één keer opgebouwd bij de
+// start: het gevraagde pad wordt alleen opgezocht in deze lijst en nooit zelf
+// tot een bestandspad gemaakt. Mappen die met een punt beginnen (.git, .github)
+// en de serverfuncties in api/ staan er niet in.
+function bestandenOpSite(map = ROOT, prefix = '') {
+  const lijst = new Map();
+  for (const item of fs.readdirSync(map, { withFileTypes: true })) {
+    if (item.name.startsWith('.') || item.name === 'node_modules' || (!prefix && item.name === 'api')) continue;
+    const volledig = path.join(map, item.name);
+    const url = `${prefix}/${item.name}`;
+    if (item.isDirectory()) {
+      for (const [k, v] of bestandenOpSite(volledig, url)) lijst.set(k, v);
+    } else {
+      lijst.set(url, volledig);
+    }
+  }
+  return lijst;
+}
+
 function startServer() {
+  const bestanden = bestandenOpSite();
   const server = http.createServer((req, res) => {
     const pad = decodeURIComponent(new URL(req.url, 'http://x').pathname);
     for (const [k, v] of Object.entries(headersVoor(pad))) res.setHeader(k, v);
-    const bestand = path.normalize(path.join(ROOT, pad === '/' ? 'index.html' : pad));
-    if (!bestand.startsWith(ROOT + path.sep) || pad.startsWith('/api/') || pad.includes('/.')) {
-      res.statusCode = 404; res.end('niet gevonden'); return;
-    }
-    fs.readFile(bestand, (fout, inhoud) => {
-      if (fout) { res.statusCode = 404; res.end('niet gevonden'); return; }
-      res.setHeader('Content-Type', TYPES[path.extname(bestand).toLowerCase()] || 'application/octet-stream');
-      res.end(inhoud);
-    });
+    const bestand = bestanden.get(pad === '/' ? '/index.html' : pad);
+    if (!bestand) { res.statusCode = 404; res.end('niet gevonden'); return; }
+    res.setHeader('Content-Type', TYPES[path.extname(bestand).toLowerCase()] || 'application/octet-stream');
+    res.end(fs.readFileSync(bestand));
   });
   return new Promise((ok) => server.listen(0, '127.0.0.1', () => ok(server)));
 }
@@ -139,7 +154,7 @@ const OUDER = {
 async function testAanmelding(context, basis) {
   console.log('\n=== aanmeldformulier (index.html) ===');
   let antwoordApi = () => [200, { ok: true, bericht: 'Bedankt, nepbericht uit de test.' }];
-  const p = await openPagina(context, basis, '/', (pad, body) => antwoordApi(pad, body));
+  const p = await openPagina(context, basis, '/', () => antwoordApi());
   const { page } = p;
 
   const headers = p.antwoord.headers();

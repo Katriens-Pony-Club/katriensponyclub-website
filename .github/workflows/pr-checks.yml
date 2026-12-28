@@ -81,7 +81,7 @@ jobs:
       - name: gitleaks downloaden en controleren
         run: |
           bestand="gitleaks_${GITLEAKS_VERSIE}_linux_x64.tar.gz"
-          curl -sSfL -o "$RUNNER_TEMP/$bestand" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSIE}/$bestand"
+          curl --proto '=https' --tlsv1.2 -sSfL -o "$RUNNER_TEMP/$bestand" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSIE}/$bestand"
           echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/$bestand" | sha256sum --check
           tar -xzf "$RUNNER_TEMP/$bestand" -C "$RUNNER_TEMP" gitleaks
       - name: Geschiedenis en code doorzoeken
