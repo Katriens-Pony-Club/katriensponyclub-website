@@ -55,10 +55,16 @@ function tekst(waarde, max) {
 }
 
 // Bewust ruim: een te strenge controle weigert echte adressen van ouders.
-// SonarCloud meldt deze regex als traag bij lange invoer. Hier is dat geen echt
-// risico: tekst() kort het e-mailadres eerst in tot 200 tekens (MAX_KORT).
+// Zelfde regel als de vroegere regex /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/, maar zonder
+// regex, zodat er geen backtracking is: geen spaties, precies één @, iets voor de @,
+// en in het domein een punt met minstens één teken ervoor en twee erna.
 function ziternuitalsemail(waarde) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(waarde);
+  if (typeof waarde !== 'string' || /\s/.test(waarde)) return false;
+  const at = waarde.indexOf('@');
+  if (at < 1 || waarde.indexOf('@', at + 1) !== -1) return false;
+  const domein = waarde.slice(at + 1);
+  const punt = domein.indexOf('.', 1);
+  return punt !== -1 && punt <= domein.length - 3;
 }
 
 function richText(waarde) {
